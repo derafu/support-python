@@ -7,7 +7,7 @@ Requires Python 3.14.
 ## Installation
 
 ```sh
-pip install "derafu-support @ git+https://github.com/derafu/support-python.git"
+pip install derafu-support
 ```
 
 ## Contents
@@ -18,6 +18,7 @@ pip install "derafu-support @ git+https://github.com/derafu/support-python.git"
 | `dictionary_merge` | `merge()`: recursive merge of dictionaries |
 | `dictionary_file_operations` | `dict_save_to_json()`, `dict_save_to_csv()` and `dict_load_from_csv()` |
 | `is_empty` / `is_set` | Checks for empty values and defined keys |
+| `exceptions` | `NotIndexableError`, raised by both `is_empty()` and `is_set()` |
 | `log` | `MemoryLogging`: in-memory log that records the caller |
 | `number_format` | `format_number()`: locale-aware thousands and decimal separators |
 | `gravatar` | `email_md5()` and `gravatar_url()` |
@@ -32,9 +33,11 @@ The dictionary selector (`selector()`) lives in the
 
 ```sh
 make install-dev PYTHON=python3.14   # creates venv/ with the library and tools
-make check                           # ruff, formatting, mypy, pyright and pytest
+make check                           # ruff, mypy, pyright and pytest
+make build                           # builds dist/ and checks it with twine
+make docs                            # builds the Sphinx docs in docs/_build/html
 ```
 
 ## License
 
-MIT. See [LICENSE](LICENSE).
+MIT. See [LICENSE](https://github.com/derafu/support-python/blob/main/LICENSE).

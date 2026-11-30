@@ -1,9 +1,12 @@
 """Tests for ``is_empty``, ``is_set``, ``dictionary_merge`` and files."""
 
+import inspect
 from pathlib import Path
 
 import pytest
 
+from derafu_support import is_empty as is_empty_module
+from derafu_support import is_set as is_set_module
 from derafu_support.dictionary_file_operations import (
     dict_load_from_csv,
     dict_save_to_csv,
@@ -11,13 +14,13 @@ from derafu_support.dictionary_file_operations import (
 )
 from derafu_support.dictionary_merge import merge
 from derafu_support.is_empty import (
-    NoIndexableError,
-    TipoNoSoportadoError,
+    NotIndexableError,
+    UnsupportedTypeError,
     is_empty,
 )
 from derafu_support.is_set import (
-    SinDiccionarioError,
-    SinLlavesError,
+    KeysRequiredError,
+    NotADictionaryError,
     is_set,
 )
 
@@ -60,7 +63,7 @@ def test_no_vacios(valor: object) -> None:
     ],
 )
 def test_vacios_con_llave(
-    datos: dict[str, object], llave: str, vacio: bool
+    datos: dict[str, object], llave: str, *, vacio: bool
 ) -> None:
     """Key paths in nested dictionaries."""
     assert is_empty(datos, llave) is vacio
@@ -68,14 +71,23 @@ def test_vacios_con_llave(
 
 def test_vacio_errores() -> None:
     """Unsupported types and paths that cannot be walked."""
-    with pytest.raises(TipoNoSoportadoError):
+    with pytest.raises(UnsupportedTypeError):
         is_empty(object())
     with pytest.raises(AttributeError):
         is_empty(b'')
-    with pytest.raises(NoIndexableError):
+    with pytest.raises(NotIndexableError):
         is_empty({'a': None}, 'a.b')
     with pytest.raises(TypeError):
         is_empty({'a': 'b'}, 'a.b')
+
+
+def test_not_indexable_error_is_shared() -> None:
+    """``is_empty`` and ``is_set`` raise the same ``NotIndexableError``."""
+    assert is_empty_module.NotIndexableError is is_set_module.NotIndexableError
+    with pytest.raises(NotIndexableError):
+        is_empty({'a': None}, 'a.b')
+    with pytest.raises(NotIndexableError):
+        is_set({'a': 'texto'}, 'a.b')
 
 
 def test_is_set() -> None:
@@ -84,9 +96,9 @@ def test_is_set() -> None:
     assert is_set(datos, 'a.b') is True
     assert is_set(datos, 'a.c') is False
     assert is_set(datos, 'a.x') is False
-    with pytest.raises(SinDiccionarioError):
+    with pytest.raises(NotADictionaryError):
         is_set([], 'a')
-    with pytest.raises(SinLlavesError):
+    with pytest.raises(KeysRequiredError):
         is_set(datos)
     with pytest.raises(TypeError):
         is_set({'a': 'texto'}, 'a.b')
@@ -108,6 +120,13 @@ def test_merge() -> None:
         'tipo': {'casa1': 1, 'casa': ['3', '4']},
         'nuevo': True,
     }
+
+
+def test_json_options_are_keyword_only() -> None:
+    """``sort_keys`` and ``indent`` can only be passed by name."""
+    parameters = inspect.signature(dict_save_to_json).parameters
+    for name in ('sort_keys', 'indent'):
+        assert parameters[name].kind is inspect.Parameter.KEYWORD_ONLY
 
 
 def test_json(tmp_path: Path) -> None:

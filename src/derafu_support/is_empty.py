@@ -3,8 +3,13 @@
 from collections.abc import Mapping
 from typing import TypeIs
 
+from derafu_support.exceptions import NotIndexableError
 
-class TipoNoSoportadoError(AttributeError):
+__all__ = ['NotIndexableError', 'UnsupportedTypeError', 'is_empty']
+
+
+class UnsupportedTypeError(AttributeError):
+
     """
     Data type that ``is_empty()`` cannot check.
 
@@ -12,33 +17,14 @@ class TipoNoSoportadoError(AttributeError):
     this case, so as not to break code that already catches it.
     """
 
-    def __init__(self, tipo: type) -> None:
+    def __init__(self, value_type: type) -> None:
         """
         Create the error with the unsupported type.
 
-        :param tipo: Type of the value received.
+        :param value_type: Type of the value received.
         """
         super().__init__(
-            'Tipo de dato no soportado por is_empty(): ' + str(tipo)
-        )
-
-
-class NoIndexableError(TypeError):
-    """
-    A value along the ``key`` path is not a dictionary.
-
-    It is the ``TypeError`` previously raised when looking up the key in
-    that value.
-    """
-
-    def __init__(self, tipo: type) -> None:
-        """
-        Create the error with the type of the value.
-
-        :param tipo: Type of the value that is not a dictionary.
-        """
-        super().__init__(
-            f"'{tipo.__name__}' no se puede indexar con una llave"
+            'Unsupported data type for is_empty(): ' + str(value_type)
         )
 
 
@@ -90,7 +76,7 @@ def _is_empty_dict(var: Mapping[object, object], key: str | None) -> bool:
                 k not in valor
             ):
                 return True
-            raise NoIndexableError(type(valor))
+            raise NotIndexableError(type(valor))
         if k not in valor:
             return True
         valor = valor[k]
@@ -114,9 +100,9 @@ def is_empty(var: object, key: str | None = None) -> bool:
     :param key: Key (or path of keys) to check if ``var`` is a dictionary.
     :return: True if the variable is empty according to the rules above.
     :rtype: bool
-    :raises TipoNoSoportadoError: If the type of ``var`` is not one of the
+    :raises UnsupportedTypeError: If the type of ``var`` is not one of the
         above.
-    :raises NoIndexableError: If the ``key`` path goes through a value that
+    :raises NotIndexableError: If the ``key`` path goes through a value that
         is not a dictionary and the key cannot be looked up in it.
     """
     # if the variable is None the rest is not checked because it is empty
@@ -135,4 +121,4 @@ def is_empty(var: object, key: str | None = None) -> bool:
     if isinstance(var, int | float):
         return var == 0
     # data type not supported for the emptiness check
-    raise TipoNoSoportadoError(type(var))
+    raise UnsupportedTypeError(type(var))

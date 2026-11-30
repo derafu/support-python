@@ -6,12 +6,14 @@ from collections.abc import Mapping, Sequence
 from os import PathLike
 from pathlib import Path
 
-type Ruta = str | PathLike[str]
+#: Path of a file: a string or a path-like object such as ``pathlib.Path``.
+type StrPath = str | PathLike[str]
 
 
 def dict_save_to_json(
-    json_filename: Ruta,
+    json_filename: StrPath,
     dict_data: object,
+    *,
     sort_keys: bool = False,
     indent: int = 4,
 ) -> None:
@@ -20,15 +22,15 @@ def dict_save_to_json(
 
     :param json_filename: File path (replaced if it exists).
     :param dict_data: Data to save (dictionaries, lists, etc.).
-    :param sort_keys: Sort the dictionary keys.
-    :param indent: Indentation spaces.
+    :param sort_keys: Sort the dictionary keys (keyword-only).
+    :param indent: Indentation spaces (keyword-only).
     """
     json_data = json.dumps(dict_data, sort_keys=sort_keys, indent=indent)
     Path(json_filename).write_text(json_data, encoding='utf-8')
 
 
 def dict_save_to_csv(
-    csv_filename: Ruta,
+    csv_filename: StrPath,
     dict_data: Sequence[Mapping[str, object]],
     delimiter: str = ';',
 ) -> None:
@@ -56,7 +58,7 @@ def dict_save_to_csv(
 
 
 def dict_load_from_csv(
-    csv_filename: Ruta, delimiter: str = ';'
+    csv_filename: StrPath, delimiter: str = ';'
 ) -> list[dict[str, str]]:
     """
     Read a CSV file as a list of dictionaries.

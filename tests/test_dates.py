@@ -67,7 +67,7 @@ def test_primer_y_ultimo_dia() -> None:
         (20261, False),
     ],
 )
-def test_periodo_valido(periodo: int | str, valido: bool) -> None:
+def test_periodo_valido(periodo: int | str, *, valido: bool) -> None:
     """Only years and periods with year and month in range are valid."""
     assert dates.period_valid(periodo) is valido
 

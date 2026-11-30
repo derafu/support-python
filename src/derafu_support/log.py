@@ -19,6 +19,7 @@ _NIVELES_INTERNOS = 2
 
 
 class LogMessage:
+
     """Log message, with data about who logged it."""
 
     log_format: ClassVar[str] = (
@@ -132,7 +133,7 @@ class LogMessage:
         caller_frame = inspect.currentframe()
         if caller_frame is None:
             # only happens in interpreters without frame support
-            msg = 'El intérprete no permite leer la pila de llamadas'
+            msg = 'The interpreter does not allow reading the call stack'
             raise RuntimeError(msg)
         for _ in range(caller_level):
             if caller_frame.f_back is None:
@@ -142,6 +143,7 @@ class LogMessage:
 
 
 class MemoryLogging:
+
     """Log that keeps the messages in memory, in a list."""
 
     # message severity levels, from lowest to highest
@@ -319,19 +321,24 @@ class MemoryLogging:
         )
 
     @overload
-    def get_all(self, as_dict: Literal[False] = False) -> list[LogMessage]: ...
+    def get_all(
+        self, *, as_dict: Literal[False] = False
+    ) -> list[LogMessage]: ...
 
     @overload
-    def get_all(self, as_dict: Literal[True]) -> list[dict[str, object]]: ...
+    def get_all(
+        self, *, as_dict: Literal[True]
+    ) -> list[dict[str, object]]: ...
 
     def get_all(
-        self, as_dict: bool = False
+        self, *, as_dict: bool = False
     ) -> list[LogMessage] | list[dict[str, object]]:
         """
         Return the kept messages.
 
         :param as_dict: Return each message as a dictionary
-            (``LogMessage.to_dict()``) instead of as a ``LogMessage``.
+            (``LogMessage.to_dict()``) instead of as a ``LogMessage``
+            (keyword-only).
         :return: Messages, from oldest to newest.
         :rtype: list[LogMessage] | list[dict[str, object]]
         """
@@ -340,19 +347,21 @@ class MemoryLogging:
         return self.__logs
 
     @overload
-    def flush(self, as_dict: Literal[False] = False) -> list[LogMessage]: ...
+    def flush(
+        self, *, as_dict: Literal[False] = False
+    ) -> list[LogMessage]: ...
 
     @overload
-    def flush(self, as_dict: Literal[True]) -> list[dict[str, object]]: ...
+    def flush(self, *, as_dict: Literal[True]) -> list[dict[str, object]]: ...
 
     def flush(
-        self, as_dict: bool = False
+        self, *, as_dict: bool = False
     ) -> list[LogMessage] | list[dict[str, object]]:
         """
         Return the kept messages and empty the log.
 
         :param as_dict: Return each message as a dictionary instead of as a
-            ``LogMessage``.
+            ``LogMessage`` (keyword-only).
         :return: Messages that were in the log.
         :rtype: list[LogMessage] | list[dict[str, object]]
         """

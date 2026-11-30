@@ -1,6 +1,7 @@
 """Tests for ``encoding``, ``gravatar``, ``number_format`` and ``log``."""
 
 import base64
+import inspect
 
 import pytest
 
@@ -89,6 +90,13 @@ def test_log_nivel_debug() -> None:
     log = MemoryLogging(MemoryLogging.DEBUG)
     _registrar(log)
     assert len(log.flush()) == MENSAJES_POR_NIVEL
+
+
+def test_log_as_dict_is_keyword_only() -> None:
+    """``as_dict`` of ``get_all()`` and ``flush()`` is keyword-only."""
+    for method in (MemoryLogging.get_all, MemoryLogging.flush):
+        parameter = inspect.signature(method).parameters['as_dict']
+        assert parameter.kind is inspect.Parameter.KEYWORD_ONLY
 
 
 def test_log_message_directo() -> None:
