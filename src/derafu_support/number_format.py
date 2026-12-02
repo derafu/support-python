@@ -32,7 +32,7 @@ def format_number(
         return '0'
     try:
         number = Decimal(str(value))
-    except TypeError, ValueError, InvalidOperation:
+    except (TypeError, ValueError, InvalidOperation):
         return str(value)
     if decimal_digits is None:
         decimal_digits = 0
@@ -51,6 +51,6 @@ def format_number(
             '.' + '0' * decimal_digits if decimal_digits > 0 else ''
         )
         return format_decimal(number, format=format_pattern, locale=locale)
-    except InvalidOperation, ValueError, UnknownLocaleError:
+    except (InvalidOperation, ValueError, UnknownLocaleError):
         # formatting error: the value is returned unformatted
         return str(number)
