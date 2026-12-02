@@ -42,26 +42,26 @@ class KeysRequiredError(IsSetArgumentError):
         super().__init__('The dictionary keys must be given')
 
 
-def _es_dict(valor: object) -> TypeIs[dict[object, object]]:
+def _is_dict(value: object) -> TypeIs[dict[object, object]]:
     """
     Tell whether a value is a ``dict``.
 
-    :param valor: Value to check.
+    :param value: Value to check.
     :return: True if it is a ``dict``.
     :rtype: bool
     """
-    return isinstance(valor, dict)
+    return isinstance(value, dict)
 
 
-def _es_mapeo(valor: object) -> TypeIs[Mapping[object, object]]:
+def _is_mapping(value: object) -> TypeIs[Mapping[object, object]]:
     """
     Tell whether a value is a dictionary (or a mapping).
 
-    :param valor: Value to check.
+    :param value: Value to check.
     :return: True if it is a ``Mapping``.
     :rtype: bool
     """
-    return isinstance(valor, Mapping)
+    return isinstance(value, Mapping)
 
 
 def is_set(var: object, keys: str | None = None) -> bool:
@@ -77,13 +77,13 @@ def is_set(var: object, keys: str | None = None) -> bool:
     :raises NotIndexableError: If an intermediate value of the path is not a
         dictionary (for example, a string or a number).
     """
-    if not _es_dict(var):
+    if not _is_dict(var):
         raise NotADictionaryError
     if keys is None:
         raise KeysRequiredError
     var_search: object = var
     for key in keys.split('.'):
-        if not _es_mapeo(var_search):
+        if not _is_mapping(var_search):
             raise NotIndexableError(type(var_search))
         try:
             var_search = var_search[key]

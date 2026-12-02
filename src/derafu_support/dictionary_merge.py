@@ -3,15 +3,15 @@
 from typing import TypeIs
 
 
-def _es_diccionario(valor: object) -> TypeIs[dict[object, object]]:
+def _is_dict(value: object) -> TypeIs[dict[object, object]]:
     """
     Tell whether a value is a dictionary.
 
-    :param valor: Value to check.
+    :param value: Value to check.
     :return: True if it is a ``dict``.
     :rtype: bool
     """
-    return isinstance(valor, dict)
+    return isinstance(value, dict)
 
 
 def merge[K, V](
@@ -35,13 +35,13 @@ def merge[K, V](
     """
     if path is None:
         path = []
-    for key, valor_b in dictionary_b.items():
+    for key, value_b in dictionary_b.items():
         if key in dictionary_a:
-            valor_a = dictionary_a[key]
-            if _es_diccionario(valor_a) and _es_diccionario(valor_b):
-                merge(valor_a, valor_b, [*path, str(key)])
-            elif valor_a != valor_b:
-                dictionary_a[key] = valor_b
+            value_a = dictionary_a[key]
+            if _is_dict(value_a) and _is_dict(value_b):
+                merge(value_a, value_b, [*path, str(key)])
+            elif value_a != value_b:
+                dictionary_a[key] = value_b
         else:
-            dictionary_a[key] = valor_b
+            dictionary_a[key] = value_b
     return dictionary_a

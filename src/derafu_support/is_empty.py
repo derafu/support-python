@@ -28,28 +28,28 @@ class UnsupportedTypeError(AttributeError):
         )
 
 
-def _es_mapeo(valor: object) -> TypeIs[Mapping[object, object]]:
+def _is_mapping(value: object) -> TypeIs[Mapping[object, object]]:
     """
     Tell whether a value is a dictionary.
 
-    :param valor: Value to check.
+    :param value: Value to check.
     :return: True if it is a ``dict``.
     :rtype: bool
     """
-    return isinstance(valor, dict)
+    return isinstance(value, dict)
 
 
-def _es_coleccion(
-    valor: object,
+def _is_collection(
+    value: object,
 ) -> TypeIs[list[object] | tuple[object, ...] | set[object]]:
     """
     Tell whether a value is a list, a tuple or a set.
 
-    :param valor: Value to check.
+    :param value: Value to check.
     :return: True if it is a ``list``, ``tuple`` or ``set``.
     :rtype: bool
     """
-    return isinstance(valor, list | tuple | set)
+    return isinstance(value, list | tuple | set)
 
 
 def _is_empty_dict(var: Mapping[object, object], key: str | None) -> bool:
@@ -67,21 +67,21 @@ def _is_empty_dict(var: Mapping[object, object], key: str | None) -> bool:
     if key is None:
         return len(var) == 0
     # look up the final value of the variable following the given key
-    valor: object = var
+    value: object = var
     for k in key.split('.'):
-        if not _es_mapeo(valor):
+        if not _is_mapping(value):
             # in a list, tuple, set or string without the key, the key does
             # not exist; otherwise the key cannot be looked up
-            if (_es_coleccion(valor) or isinstance(valor, str)) and (
-                k not in valor
+            if (_is_collection(value) or isinstance(value, str)) and (
+                k not in value
             ):
                 return True
-            raise NotIndexableError(type(valor))
-        if k not in valor:
+            raise NotIndexableError(type(value))
+        if k not in value:
             return True
-        valor = valor[k]
+        value = value[k]
     # the key exists in the dictionary: check whether its value is non-empty
-    return is_empty(valor)
+    return is_empty(value)
 
 
 def is_empty(var: object, key: str | None = None) -> bool:
@@ -109,10 +109,10 @@ def is_empty(var: object, key: str | None = None) -> bool:
     if var is None:
         return True
     # dictionaries
-    if _es_mapeo(var):
+    if _is_mapping(var):
         return _is_empty_dict(var, key)
     # lists, tuples and sets
-    if _es_coleccion(var):
+    if _is_collection(var):
         return len(var) == 0
     # strings
     if isinstance(var, str):

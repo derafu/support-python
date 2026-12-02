@@ -8,18 +8,18 @@ received and returned as ``YYYY-MM-DD`` strings.
 from datetime import UTC, date, datetime, timedelta
 
 # length of a monthly period (YYYYMM) and of a yearly one (YYYY)
-_LARGO_PERIODO_MENSUAL = 6
-_LARGO_PERIODO_ANUAL = 4
+_MONTHLY_PERIOD_LENGTH = 6
+_YEARLY_PERIOD_LENGTH = 4
 # month left after subtracting or adding a month without adjusting the year
-_MES_ANTERIOR_A_ENERO = 0
-_MES_SIGUIENTE_A_DICIEMBRE = 13
+_MONTH_BEFORE_JANUARY = 0
+_MONTH_AFTER_DECEMBER = 13
 # months in a year
-_MESES = 12
+_MONTHS_PER_YEAR = 12
 # parts of a date and time with minutes ("31/12/2026 10:30")
-_PARTES_FECHA_HORA = 2
-_LARGO_HORA_MINUTOS = 5
+_DATE_TIME_PARTS = 2
+_HOUR_MINUTES_LENGTH = 5
 
-_NOMBRES_MESES = (
+_MONTH_NAMES = (
     'enero',
     'febrero',
     'marzo',
@@ -35,7 +35,7 @@ _NOMBRES_MESES = (
 )
 
 
-def _hoy() -> date:
+def _today() -> date:
     """
     Return today's date in the system's local time zone.
 
@@ -52,7 +52,7 @@ def period_current() -> int:
     :return: Current period.
     :rtype: int
     """
-    return int(_hoy().strftime('%Y%m'))
+    return int(_today().strftime('%Y%m'))
 
 
 def period_previous(period: int | None = None) -> int:
@@ -67,10 +67,10 @@ def period_previous(period: int | None = None) -> int:
         period = period_current()
     previous_period = period - 1
     if (
-        len(str(period)) == _LARGO_PERIODO_MENSUAL
-        and int(str(previous_period)[4:]) == _MES_ANTERIOR_A_ENERO
+        len(str(period)) == _MONTHLY_PERIOD_LENGTH
+        and int(str(previous_period)[4:]) == _MONTH_BEFORE_JANUARY
     ):
-        previous_period = previous_period - 100 + _MESES
+        previous_period = previous_period - 100 + _MONTHS_PER_YEAR
     return previous_period
 
 
@@ -86,10 +86,10 @@ def period_next(period: int | None = None) -> int:
         period = period_current()
     next_period = period + 1
     if (
-        len(str(period)) == _LARGO_PERIODO_MENSUAL
-        and int(str(next_period)[4:]) == _MES_SIGUIENTE_A_DICIEMBRE
+        len(str(period)) == _MONTHLY_PERIOD_LENGTH
+        and int(str(next_period)[4:]) == _MONTH_AFTER_DECEMBER
     ):
-        next_period = next_period + 100 - _MESES
+        next_period = next_period + 100 - _MONTHS_PER_YEAR
     return next_period
 
 
@@ -156,12 +156,12 @@ def period_valid(
         return False
     period = str(period)
     n_period = len(period)
-    if n_period == _LARGO_PERIODO_ANUAL:
+    if n_period == _YEARLY_PERIOD_LENGTH:
         return year_from <= int(period) <= year_to
-    if n_period == _LARGO_PERIODO_MENSUAL:
+    if n_period == _MONTHLY_PERIOD_LENGTH:
         year = int(period[0:4])
         month = int(period[4:])
-        return year_from <= year <= year_to and 1 <= month <= _MESES
+        return year_from <= year <= year_to and 1 <= month <= _MONTHS_PER_YEAR
     return False
 
 
@@ -185,8 +185,8 @@ def date_normalize(
     """
     if format_from is None:
         aux = date.split(' ')
-        if len(aux) == _PARTES_FECHA_HORA:
-            if len(aux[1]) == _LARGO_HORA_MINUTOS:
+        if len(aux) == _DATE_TIME_PARTS:
+            if len(aux[1]) == _HOUR_MINUTES_LENGTH:
                 format_from = '%d/%m/%Y %H:%M'
                 format_to = '%Y-%m-%d %H:%M'
             else:
@@ -215,7 +215,7 @@ def date_add_days(days: int, from_date: str | None = None) -> str:
     :rtype: str
     """
     if from_date is None:
-        from_date = _hoy().strftime('%Y-%m-%d')
+        from_date = _today().strftime('%Y-%m-%d')
     y, m, d = from_date.split('-')
     return str(date(int(y), int(m), int(d)) + timedelta(days=days))
 
@@ -235,7 +235,7 @@ def date_count_days(
     :rtype: int
     """
     if date_to is None:
-        date_to = _hoy().strftime('%Y-%m-%d')
+        date_to = _today().strftime('%Y-%m-%d')
     y_from, m_from, d_from = str(date_from).split(' ')[0].split('-')
     y_to, m_to, d_to = str(date_to).split(' ')[0].split('-')
     delta = date(int(y_to), int(m_to), int(d_to)) - date(
@@ -254,8 +254,8 @@ def month_from_string(month: str) -> str:
     :rtype: str
     """
     month_lower = month.lower()
-    if month_lower in _NOMBRES_MESES:
-        return f'{_NOMBRES_MESES.index(month_lower) + 1:02d}'
+    if month_lower in _MONTH_NAMES:
+        return f'{_MONTH_NAMES.index(month_lower) + 1:02d}'
     return month
 
 
@@ -267,7 +267,7 @@ def month_from_index(index: int | str) -> str:
     :return: Month name in Spanish and in lower case.
     :rtype: str
     """
-    return _NOMBRES_MESES[int(index) % _MESES]
+    return _MONTH_NAMES[int(index) % _MONTHS_PER_YEAR]
 
 
 def month_from_number(month: int | str) -> str:

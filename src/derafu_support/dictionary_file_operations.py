@@ -44,17 +44,17 @@ def dict_save_to_csv(
     :param dict_data: Rows, one per dictionary.
     :param delimiter: Column separator.
     """
-    ruta = Path(csv_filename)
+    path = Path(csv_filename)
     if len(dict_data) > 0:
         keys = dict_data[0].keys()
-        with ruta.open('w', newline='', encoding='utf-8') as output_file:
+        with path.open('w', newline='', encoding='utf-8') as output_file:
             dict_writer = csv.DictWriter(
                 output_file, fieldnames=list(keys), delimiter=delimiter
             )
             dict_writer.writeheader()
             dict_writer.writerows(dict_data)
     else:
-        ruta.write_text('', encoding='utf-8')
+        path.write_text('', encoding='utf-8')
 
 
 def dict_load_from_csv(

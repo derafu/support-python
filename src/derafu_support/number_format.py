@@ -6,7 +6,7 @@ from babel.core import UnknownLocaleError
 from babel.numbers import format_decimal
 
 # decimal places when decimals are requested (decimal_digits=True)
-_DECIMALES_POR_DEFECTO = 2
+_DEFAULT_DECIMAL_DIGITS = 2
 
 
 def format_number(
@@ -31,26 +31,26 @@ def format_number(
     if value is None:
         return '0'
     try:
-        numero = Decimal(str(value))
+        number = Decimal(str(value))
     except TypeError, ValueError, InvalidOperation:
         return str(value)
     if decimal_digits is None:
         decimal_digits = 0
     elif decimal_digits is True:
-        decimal_digits = _DECIMALES_POR_DEFECTO
+        decimal_digits = _DEFAULT_DECIMAL_DIGITS
     if not isinstance(decimal_digits, int) or decimal_digits < 0:
-        return str(numero)
+        return str(number)
     # Babel uses "_" to separate language and country
     locale = locale.replace('-', '_')
     try:
         # round the value with Decimal
-        numero = numero.quantize(
+        number = number.quantize(
             Decimal('1.' + '0' * decimal_digits), rounding=ROUND_HALF_UP
         )
         format_pattern = '#,##0' + (
             '.' + '0' * decimal_digits if decimal_digits > 0 else ''
         )
-        return format_decimal(numero, format=format_pattern, locale=locale)
+        return format_decimal(number, format=format_pattern, locale=locale)
     except InvalidOperation, ValueError, UnknownLocaleError:
         # formatting error: the value is returned unformatted
-        return str(numero)
+        return str(number)

@@ -16,7 +16,7 @@ an expression, call pytest from the environment:
 .. code:: shell
 
     venv/bin/pytest tests/test_dates.py
-    venv/bin/pytest tests/test_otros.py::test_format_number
+    venv/bin/pytest tests/test_misc.py::test_format_number
     venv/bin/pytest -k is_set
 
 The tests are grouped by module:
@@ -26,7 +26,7 @@ The tests are grouped by module:
   names.
 - ``tests/test_dictionaries.py``: ``is_empty()`` and ``is_set()`` (including
   key paths and their errors), ``merge()``, and the JSON and CSV files.
-- ``tests/test_otros.py``: base64 decoding, Gravatar, ``format_number()``
+- ``tests/test_misc.py``: base64 decoding, Gravatar, ``format_number()``
   and the in-memory log (levels, categories and the caller of each message).
 
 They also check the public contract: the boolean options are keyword-only

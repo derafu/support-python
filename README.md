@@ -2,7 +2,7 @@
 
 General-purpose Python utilities. The library does not depend on Django.
 
-Requires Python 3.14.
+Requires Python 3.14 or newer; tested on 3.14 and 3.15.
 
 ## Installation
 

@@ -6,7 +6,7 @@ from datetime import datetime
 from types import FrameType
 from typing import ClassVar, Literal, overload, override
 
-_NIVELES = {
+_LEVEL_NAMES = {
     10: 'DEBUG',
     20: 'INFO',
     30: 'WARNING',
@@ -15,7 +15,7 @@ _NIVELES = {
 }
 # stack levels between the real caller and LogMessage.__init__: the
 # MemoryLogging method that logs (debug, info, ...) and __write
-_NIVELES_INTERNOS = 2
+_INTERNAL_STACK_LEVELS = 2
 
 
 class LogMessage:
@@ -49,7 +49,7 @@ class LogMessage:
         """
         caller_level = (
             1 if caller_level is None else int(caller_level)
-        ) + _NIVELES_INTERNOS
+        ) + _INTERNAL_STACK_LEVELS
         # log message data
         self.created = (
             datetime.now().astimezone().strftime('%Y-%m-%d %H:%M:%S')
@@ -62,12 +62,12 @@ class LogMessage:
         # add the data of whoever called the log
         caller_frame = self._get_caller_frame(caller_level)
         frame_info = inspect.getframeinfo(caller_frame)
-        modulo = inspect.getmodule(caller_frame)
+        caller_module = inspect.getmodule(caller_frame)
         # without a module (for example, code run with exec) the frame's
         # module name is used
         self.module: str = (
-            modulo.__name__
-            if modulo is not None
+            caller_module.__name__
+            if caller_module is not None
             else str(caller_frame.f_globals.get('__name__', ''))
         )
         self.filename = frame_info.filename
@@ -83,7 +83,7 @@ class LogMessage:
         :rtype: str
         :raises KeyError: If the level is not a standard one.
         """
-        return _NIVELES[int(self.level)]
+        return _LEVEL_NAMES[int(self.level)]
 
     @override
     def __str__(self) -> str:

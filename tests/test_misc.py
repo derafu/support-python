@@ -10,17 +10,17 @@ from derafu_support.gravatar import email_md5, gravatar_url
 from derafu_support.log import LogMessage, MemoryLogging
 from derafu_support.number_format import format_number
 
-# messages logged by _registrar(), one per level
-MENSAJES_POR_NIVEL = 5
+# messages logged by _log_one_per_level(), one per level
+MESSAGES_PER_LEVEL = 5
 # level that is not a standard one
-NIVEL_NO_ESTANDAR = 15
+NON_STANDARD_LEVEL = 15
 
 
-def test_base64_sin_relleno_y_con_saltos() -> None:
+def test_base64_without_padding_and_with_newlines() -> None:
     """It decodes even with missing padding and line breaks."""
-    codificado = base64.b64encode(b'hola mundo!').rstrip(b'=')
-    assert base64_decode(codificado[:4] + b'\n' + codificado[4:]) == (
-        b'hola mundo!'
+    encoded = base64.b64encode(b'hello world!').rstrip(b'=')
+    assert base64_decode(encoded[:4] + b'\n' + encoded[4:]) == (
+        b'hello world!'
     )
 
 
@@ -33,7 +33,7 @@ def test_gravatar() -> None:
 
 
 @pytest.mark.parametrize(
-    ('valor', 'decimales', 'idioma', 'esperado'),
+    ('value', 'decimal_digits', 'locale', 'expected'),
     [
         (1234567.891, None, 'es-cl', '1.234.568'),
         (1234567.891, True, 'es_CL', '1.234.567,89'),
@@ -48,48 +48,48 @@ def test_gravatar() -> None:
     ],
 )
 def test_format_number(
-    valor: object, decimales: object, idioma: str, esperado: str
+    value: object, decimal_digits: object, locale: str, expected: str
 ) -> None:
     """Formatting with locale separators, and unformatted cases."""
-    assert format_number(valor, decimales, idioma) == esperado
+    assert format_number(value, decimal_digits, locale) == expected
 
 
-def _registrar(log: MemoryLogging) -> None:
+def _log_one_per_level(log: MemoryLogging) -> None:
     """Log one message per level (function that calls the log)."""
     log.debug('d')
     log.info('i', args={'x': 1}, data=[1])
-    log.warning('w', category='otra')
+    log.warning('w', category='other')
     log.error('e')
     log.critical('c')
 
 
-def test_log_en_memoria() -> None:
+def test_in_memory_log() -> None:
     """Keeps messages from the given level and records the caller."""
     log = MemoryLogging(category='cat')
-    _registrar(log)
-    mensajes = log.get_all()
-    assert [m.level_name for m in mensajes] == [
+    _log_one_per_level(log)
+    messages = log.get_all()
+    assert [m.level_name for m in messages] == [
         'INFO',
         'WARNING',
         'ERROR',
         'CRITICAL',
     ]
-    assert {m.function_name for m in mensajes} == {'_registrar'}
-    assert {m.module for m in mensajes} == {__name__}
-    assert [m.category for m in mensajes] == ['cat', 'otra', 'cat', 'cat']
+    assert {m.function_name for m in messages} == {'_log_one_per_level'}
+    assert {m.module for m in messages} == {__name__}
+    assert [m.category for m in messages] == ['cat', 'other', 'cat', 'cat']
     assert log.get_all(as_dict=True)[0]['args'] == {'x': 1}
-    assert str(mensajes[0]).endswith(
-        f'cat INFO: i [{__name__}:{mensajes[0].line_number}]'
+    assert str(messages[0]).endswith(
+        f'cat INFO: i [{__name__}:{messages[0].line_number}]'
     )
     assert log.flush(as_dict=True)[0]['message'] == 'i'
     assert log.flush() == []
 
 
-def test_log_nivel_debug() -> None:
+def test_log_debug_level() -> None:
     """With DEBUG level all messages are kept."""
     log = MemoryLogging(MemoryLogging.DEBUG)
-    _registrar(log)
-    assert len(log.flush()) == MENSAJES_POR_NIVEL
+    _log_one_per_level(log)
+    assert len(log.flush()) == MESSAGES_PER_LEVEL
 
 
 def test_log_as_dict_is_keyword_only() -> None:
@@ -99,10 +99,10 @@ def test_log_as_dict_is_keyword_only() -> None:
         assert parameter.kind is inspect.Parameter.KEYWORD_ONLY
 
 
-def test_log_message_directo() -> None:
+def test_log_message_created_directly() -> None:
     """A message created directly uses the ``general`` category."""
-    mensaje = LogMessage(MemoryLogging.WARNING, 'm', caller_level=-2)
-    assert mensaje.category == 'general'
-    assert mensaje.to_dict()['level_name'] == 'WARNING'
+    message = LogMessage(MemoryLogging.WARNING, 'm', caller_level=-2)
+    assert message.category == 'general'
+    assert message.to_dict()['level_name'] == 'WARNING'
     with pytest.raises(KeyError):
-        _ = LogMessage(NIVEL_NO_ESTANDAR, 'm').level_name
+        _ = LogMessage(NON_STANDARD_LEVEL, 'm').level_name

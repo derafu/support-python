@@ -168,7 +168,7 @@ Gravatar and base64
     gravatar_url('user@example.com')
     # 'https://gravatar.com/avatar/b58996c504c5638798eb6b511e6f49af'
 
-    base64_decode(b'aG9sYSBtdW5kbw')   # b'hola mundo': padding is optional
+    base64_decode(b'aGVsbG8gd29ybGQ')   # b'hello world': padding is optional
 
 Exceptions
 ----------
